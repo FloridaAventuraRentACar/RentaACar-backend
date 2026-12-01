@@ -55,6 +55,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/rentals/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/auth/signup").authenticated()
                         .requestMatchers(HttpMethod.POST, "/cars").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/cars/**").authenticated()
                         .requestMatchers(HttpMethod.PATCH, "/cars/**").authenticated()

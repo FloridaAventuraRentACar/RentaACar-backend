@@ -19,8 +19,6 @@ public class ResponseCarDto {
 
     private Boolean showColorInName;
     
-    private int year; 
-
     private String color;
 
     @Builder.Default

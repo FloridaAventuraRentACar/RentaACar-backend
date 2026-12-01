@@ -57,7 +57,6 @@ public class CarMapper {
                 .name(car.getBrand() + " " + car.getModel()
                         + (car.isShowColorInName() ? "(" + car.getColor() + ")" : ""))
                 .showColorInName(car.isShowColorInName())
-                .year(car.getYear())
                 .color(car.getColor())
                 .passengersAmount(car.getPassengersAmount())
                 .suitcasesAmount(car.getSuitcasesAmount())
