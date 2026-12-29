@@ -2,6 +2,7 @@ package backend.car_rental.controlers;
 
 import java.util.List;
 
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,7 +11,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import backend.car_rental.dto.rental.CreateRentalDto;
 import backend.car_rental.dto.rental.ResponseRentalDto;
 import backend.car_rental.dto.rental.UpdateRentalDto;
@@ -31,9 +34,11 @@ public class RentalController {
     private IUpdateRentalService updateRentalService;
     private IRentalDeleteService deleteRentalService;
 
-    @PostMapping
-    public ResponseEntity<ResponseRentalDto> create(@Valid @RequestBody CreateRentalDto rentalDto){
-        return ResponseEntity.ok().body(saveRentalService.save(rentalDto));
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ResponseRentalDto> create(
+            @RequestPart("rental") @Valid CreateRentalDto rentalDto,
+            @RequestPart(value = "files", required = false) List<MultipartFile> files) {
+        return ResponseEntity.ok().body(saveRentalService.save(rentalDto, files));
     }
 
     @GetMapping("/current")

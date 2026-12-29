@@ -43,5 +43,7 @@ public class ResponseRentalDto {
 
     private String notes;
 
+    private List<String> files;
+
     private List<ResponseClientDto> clients;
 }

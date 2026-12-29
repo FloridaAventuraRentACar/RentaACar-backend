@@ -7,13 +7,13 @@ import backend.car_rental.dto.rental.UpdateRentalDto;
 import backend.car_rental.entities.Car;
 import backend.car_rental.entities.Client;
 import backend.car_rental.entities.Rental;
-import backend.car_rental.exceptions.NotFoundException;
 import backend.car_rental.mapper.ClientMapper;
 import backend.car_rental.mapper.RentalMapper;
 import backend.car_rental.repositories.IRentalRepository;
 import backend.car_rental.services.car.interfaces.ICarFindByIdService;
 import backend.car_rental.services.client.interfaces.IClientExistsListByIdService;
 import backend.car_rental.services.rental.interfaces.IRentalCheckAvaibilityService;
+import backend.car_rental.services.rental.interfaces.IRentalFindByIdService;
 import backend.car_rental.services.rental.interfaces.IUpdateRentalService;
 import lombok.AllArgsConstructor;
 
@@ -22,6 +22,7 @@ import lombok.AllArgsConstructor;
 public class UpdateRentalService implements IUpdateRentalService {
     
     private final IRentalRepository rentalRepository;
+    private final IRentalFindByIdService rentalFindByIdService;
     private final IRentalCheckAvaibilityService rentalCheckAvaibilityService;
     private final IClientExistsListByIdService clientExistsListByIdService;
     private final ICarFindByIdService carFindByIdService;
@@ -29,9 +30,7 @@ public class UpdateRentalService implements IUpdateRentalService {
     @Override
     public ResponseRentalDto update(UpdateRentalDto rentalDto, Long id) {
 
-        if (!rentalRepository.existsById(id)) {
-            throw new NotFoundException("Rental with id " + id + " not found");
-        }
+        Rental existingRental = rentalFindByIdService.findByIdOrThrowException(id);
 
         Car car = carFindByIdService.findCarById(rentalDto.getCarId());
 
@@ -41,7 +40,7 @@ public class UpdateRentalService implements IUpdateRentalService {
         
         List<Client> clientsToSave = ClientMapper.toUpdateModelList(rentalDto.getClients());
 
-        Rental rentalToSave = RentalMapper.toUpdateModel(id, rentalDto, car, clientsToSave);
+        Rental rentalToSave = RentalMapper.toUpdateModel(id, rentalDto, car, clientsToSave, existingRental.getFiles());
 
         rentalToSave.calculateDaysRented();
 

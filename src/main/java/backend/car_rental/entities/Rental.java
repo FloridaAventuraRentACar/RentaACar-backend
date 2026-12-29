@@ -2,6 +2,7 @@ package backend.car_rental.entities;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import backend.car_rental.enums.BabySeat;
 import backend.car_rental.enums.GasTank;
@@ -9,6 +10,9 @@ import backend.car_rental.enums.Insurance;
 import backend.car_rental.enums.Location;
 import backend.car_rental.enums.TravelLocation;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -58,6 +62,14 @@ public class Rental {
 
     //Notas adicionales sobre el alquiler
     private String notes;
+
+    //URLs de archivos del alquiler alojados en Cloudinary
+    @Builder.Default
+    @ElementCollection
+    @CollectionTable(name = "rental_files", joinColumns = @JoinColumn(name = "rental_id"))
+    @Column(name = "url", length = 1000)
+    private List<String> files = new ArrayList<>();
+
     //A partir de las 3 horas, se cobra el dia completo
     public void calculateDaysRented(){ 
 

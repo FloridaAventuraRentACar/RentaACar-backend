@@ -3,6 +3,7 @@ package backend.car_rental.services.rental;
 import java.util.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import backend.car_rental.dto.rental.CreateRentalDto;
 import backend.car_rental.dto.rental.ResponseRentalDto;
 import backend.car_rental.entities.Car;
@@ -13,6 +14,8 @@ import backend.car_rental.mapper.ClientMapper;
 import backend.car_rental.mapper.RentalMapper;
 import backend.car_rental.repositories.IRentalRepository;
 import backend.car_rental.services.car.interfaces.ICarFindByIdService;
+import backend.car_rental.services.cloudinary.UploadedFile;
+import backend.car_rental.services.cloudinary.interfaces.ICloudinaryService;
 import backend.car_rental.services.commons.interfaces.ICalculateRentalDaysService;
 import backend.car_rental.services.commons.interfaces.IFormatDateService;
 import backend.car_rental.services.notifications.WhatsAppService;
@@ -34,10 +37,11 @@ public class SaveRentalService implements ISaveRentalService {
     private final ICalculateRentalDaysService calculateRentalDaysService;
     private final IPriceAdjustmentCalculateAveragePriceService priceAdjustmentCalculateAveragePriceService;
     private final IFormatDateService formatDateService;
+    private final ICloudinaryService cloudinaryService;
 
     @Override
     @Transactional
-    public ResponseRentalDto save(CreateRentalDto rentalDto) {
+    public ResponseRentalDto save(CreateRentalDto rentalDto, List<MultipartFile> files) {
 
         Car car = carFindByIdService.findCarById(rentalDto.getCarId());
 
@@ -71,19 +75,29 @@ public class SaveRentalService implements ISaveRentalService {
             rentalToSave.setTotalPrice(rentalDto.getTotalPrice());
         }
 
-        Rental savedRental = rentalRepository.save(rentalToSave);
-
-        if (rentalDto.isNotifyAdmin()) {
-            // Envio notificacion al admin por whatsapp de manera asincrona
-            whatsappService.sendAdminNotification(
-                savedRental.getClients().get(0).getCompleteName(), 
-                savedRental.getCar().getName(), 
-                formatDateService.formatToSpanishDate(savedRental.getStart()),
-                formatDateService.formatToSpanishDate(savedRental.getEnd()),
-                savedRental.getId());
+        List<UploadedFile> uploadedFiles = cloudinaryService.upload(files);
+        if (!uploadedFiles.isEmpty()) {
+            rentalToSave.setFiles(uploadedFiles.stream().map(UploadedFile::url).toList());
         }
 
-        return RentalMapper.toDto(savedRental);
+        try {
+            Rental savedRental = rentalRepository.save(rentalToSave);
+
+            if (rentalDto.isNotifyAdmin()) {
+                // Envio notificacion al admin por whatsapp de manera asincrona
+                whatsappService.sendAdminNotification(
+                    savedRental.getClients().get(0).getCompleteName(), 
+                    savedRental.getCar().getName(), 
+                    formatDateService.formatToSpanishDate(savedRental.getStart()),
+                    formatDateService.formatToSpanishDate(savedRental.getEnd()),
+                    savedRental.getId());
+            }
+
+            return RentalMapper.toDto(savedRental);
+        } catch (RuntimeException ex) {
+            cloudinaryService.delete(uploadedFiles);
+            throw ex;
+        }
     }
 
 }

@@ -11,6 +11,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import backend.car_rental.response.BaseResponse;
 
@@ -51,6 +52,20 @@ public class GlobalExceptionHandler {
                 .message("Error de validación")
                 .code("VALIDATION_ERROR")
                 .errors(errorMessages)
+                .timestamp(getCurrentTimestamp())
+                .build();
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<BaseResponse<Object>> handleMaxUploadSize(MaxUploadSizeExceededException ex) {
+        String message = "Cada archivo puede pesar como maximo 10MB y el total no puede superar 60MB";
+        BaseResponse<Object> response = BaseResponse.<Object>builder()
+                .data(null)
+                .message(message)
+                .code("BAD_REQUEST")
+                .errors(List.of(message))
                 .timestamp(getCurrentTimestamp())
                 .build();
 

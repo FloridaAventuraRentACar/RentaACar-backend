@@ -1,5 +1,6 @@
 package backend.car_rental.mapper;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import backend.car_rental.dto.rental.CreateRentalDto;
@@ -45,6 +46,7 @@ public class RentalMapper {
             .travelLocations(rental.getTravelLocations())
             .gasTank(rental.getGasTank())
             .notes(rental.getNotes())
+            .files(rental.getFiles() == null ? List.of() : rental.getFiles())
             .build();
     }
 
@@ -74,7 +76,7 @@ public class RentalMapper {
             .toList();
     }
 
-    public static Rental toUpdateModel(Long id, UpdateRentalDto rentalDto, Car car, List<Client> clients) {
+    public static Rental toUpdateModel(Long id, UpdateRentalDto rentalDto, Car car, List<Client> clients, List<String> files) {
 
         return Rental.builder()
             .id(id)
@@ -89,6 +91,7 @@ public class RentalMapper {
             .travelLocations(rentalDto.getTravelLocations())
             .gasTank(rentalDto.getGasTank())
             .notes(rentalDto.getNotes())
+            .files(files == null ? new ArrayList<>() : new ArrayList<>(files))
             .build();
     }
 
